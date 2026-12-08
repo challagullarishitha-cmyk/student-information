@@ -1,1 +1,293 @@
 
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Information Portal</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+        }
+
+        header {
+            background: #1e3a8a;
+            color: white;
+            text-align: center;
+            padding: 25px;
+        }
+
+        nav {
+            background: #172554;
+            padding: 15px;
+            text-align: center;
+        }
+
+        nav a {
+            color: white;
+            text-decoration: none;
+            margin: 15px;
+            font-weight: bold;
+        }
+
+        .container {
+            width: 90%;
+            margin: 25px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px #ccc;
+        }
+
+        h2 {
+            color: #1e3a8a;
+            margin-bottom: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 8px 0;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 5px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        button:hover {
+            background: #1e40af;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #1e3a8a;
+            color: white;
+        }
+
+        .delete {
+            background: #dc2626;
+        }
+
+        footer {
+            background: #172554;
+            color: white;
+            text-align: center;
+            padding: 15px;
+            margin-top: 30px;
+        }
+
+        @media(max-width: 650px) {
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 6px;
+            }
+
+            nav a {
+                margin: 5px;
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Student Information Portal</h1>
+    <p>Welcome to Student Management System</p>
+</header>
+
+<nav>
+    <a href="#home">Home</a>
+    <a href="#register">Registration</a>
+    <a href="#students">Student Details</a>
+</nav>
+
+<div class="container">
+
+    <section class="card" id="home">
+        <h2>Welcome Students!</h2>
+        <p>
+            This portal helps manage student information
+            easily and efficiently.
+        </p>
+    </section>
+
+    <section class="card" id="register">
+        <h2>Student Registration</h2>
+
+        <form id="studentForm">
+
+            <input type="text" id="roll"
+                placeholder="Enter Roll Number" required>
+
+            <input type="text" id="name"
+                placeholder="Enter Student Name" required>
+
+            <input type="text" id="department"
+                placeholder="Enter Department" required>
+
+            <input type="email" id="email"
+                placeholder="Enter Email Address" required>
+
+            <input type="tel" id="phone"
+                placeholder="Enter Phone Number"
+                pattern="[0-9]{10}" required>
+
+            <button type="submit">Add Student</button>
+
+        </form>
+    </section>
+
+    <section class="card" id="students">
+        <h2>Student Details</h2>
+
+        <input type="text" id="search"
+            placeholder="Search student by name..."
+            onkeyup="searchStudent()">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Roll No</th>
+                    <th>Name</th>
+                    <th>Department</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="studentList">
+            </tbody>
+        </table>
+    </section>
+
+</div>
+
+<footer>
+    <p>© 2026 Student Information Portal</p>
+    <p>Web Development Mini Project</p>
+</footer>
+
+<script>
+
+    let students = [];
+
+    const form = document.getElementById("studentForm");
+
+    form.addEventListener("submit", function(event) {
+
+        event.preventDefault();
+
+        let student = {
+            roll: document.getElementById("roll").value,
+            name: document.getElementById("name").value,
+            department: document.getElementById("department").value,
+            email: document.getElementById("email").value,
+            phone: document.getElementById("phone").value
+        };
+
+        if (students.some(s => s.roll === student.roll)) {
+            alert("Roll number already exists!");
+            return;
+        }
+
+        students.push(student);
+
+        displayStudents();
+
+        form.reset();
+
+        alert("Student added successfully!");
+
+    });
+
+    function displayStudents(data = students) {
+
+        let output = "";
+
+        data.forEach((student) => {
+
+            output += `
+                <tr>
+                    <td>${student.roll}</td>
+                    <td>${student.name}</td>
+                    <td>${student.department}</td>
+                    <td>${student.email}</td>
+                    <td>${student.phone}</td>
+                    <td>
+                        <button class="delete"
+                        onclick="deleteStudent('${student.roll}')">
+                        Delete
+                        </button>
+                    </td>
+                </tr>
+            `;
+
+        });
+
+        document.getElementById("studentList").innerHTML = output;
+
+    }
+
+    function searchStudent() {
+
+        let value = document.getElementById("search")
+            .value.toLowerCase();
+
+        let filtered = students.filter(student =>
+            student.name.toLowerCase().includes(value)
+        );
+
+        displayStudents(filtered);
+
+    }
+
+    function deleteStudent(roll) {
+
+        students = students.filter(student =>
+            student.roll !== roll
+        );
+
+        displayStudents();
+
+    }
+
+</script>
+
+</body>
+</html>
+
